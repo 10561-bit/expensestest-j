@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="随手记RM">
+  <title>随手记 RM - iPhone 个人记账</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --card-2: #f8f8fc;
+      --text: #1c1c1e;
+      --text-2: #6c6c70;
+      --text-3: #8e8e93;
+      --border: rgba(60, 60, 67, 0.12);
+      --primary: #007aff;
+      --primary-soft: rgba(0, 122, 255, 0.12);
+      --green: #34c759;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --red: #ff3b30;
+      --red-soft: rgba(255, 59, 48, 0.12);
+      --orange: #ff9500;
+      --orange-soft: rgba(255, 149, 0, 0.14);
+      --glass: rgba(255, 255, 255, 0.82);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      --radius: 18px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.dark {
+      --bg: #000000;
+      --card: #1c1c1e;
+      --card-2: #2c2c2e;
+      --text: #f5f5f7;
+      --text-2: #aeaeb2;
+      --text-3: #8e8e93;
+      --border: rgba(255, 255, 255, 0.12);
+      --primary: #0a84ff;
+      --primary-soft: rgba(10, 132, 255, 0.2);
+      --green: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.2);
+      --red: #ff453a;
+      --red-soft: rgba(255, 69, 58, 0.2);
+      --orange: #ff9f0a;
+      --orange-soft: rgba(255, 159, 10, 0.2);
+      --glass: rgba(28, 28, 30, 0.85);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: calc(88px + var(--safe-bottom));
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 16px 24px;
+    }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+    }
+    .page-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin: 0;
+    }
+    .header-pill {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    /* Hero Summary Card */
+    .summary-hero {
+      background: linear-gradient(135deg, #007aff 0%, #0051d5 100%);
+      color: #ffffff;
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+    body.dark .summary-hero {
+      background: linear-gradient(135deg, #0a84ff 0%, #003ea8 100%);
+    }
+    .summary-label {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+    .summary-amount {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin: 0 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      opacity: 0.95;
+      margin-bottom: 12px;
+    }
+    .summary-sub-box {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 8px 10px;
+      border-radius: 12px;
+    }
+    .summary-sub-val {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .budget-bar-bg {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .budget-bar-fill {
+      height: 100%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.35s ease, background 0.3s;
+    }
+    .budget-bar-fill.warn { background: #ff9500; }
+    .budget-bar-fill.danger { background: #ff453a; }
+    .budget-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    /* Search & Filter */
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      width: 100%;
+      outline: none;
+    }
+    .pill-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .pill-scroll::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Transaction List */
+    .date-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-2);
+      padding: 8px 4px 6px;
+    }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--card-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .tx-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .tx-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-weight: 500;
+    }
+    .badge.need { background: var(--green-soft); color: var(--green); }
+    .badge.want { background: var(--orange-soft); color: var(--orange); }
+    .tx-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .tx-amount {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .tx-amount.expense { color: var(--text); }
+    .tx-amount.income { color: var(--green); }
+    .tx-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .mini-btn {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: none;
+      background: var(--card-2);
+      color: var(--text-2);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .mini-btn.copy { color: var(--primary); background: var(--primary-soft); }
+    .mini-btn.del { color: var(--red); background: var(--red-soft); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 8px 8px calc(8px + var(--safe-bottom));
+      z-index: 40;
+    }
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 64px 1fr 1fr;
+      align-items: center;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn svg { width: 22px; height: 22px; }
+    .fab-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #007aff, #0051d5);
+      color: #fff;
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: -22px auto 0;
+      box-shadow: 0 6px 18px rgba(0, 122, 255, 0.42);
+      cursor: pointer;
+    }
+    .fab-btn:active { transform: scale(0.94); }
+
+    /* Views */
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cal-weekdays {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .cal-cell {
+      aspect-ratio: 1 / 1.08;
+      border-radius: 12px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: var(--card-2);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .cal-cell.empty { background: transparent; cursor: default; }
+    .cal-cell.today { border-color: var(--primary); }
+    .cal-cell.selected {
+      background: var(--primary) !important;
+      color: #fff !important;
+    }
+    .cal-cell.selected .cal-amt { color: rgba(255,255,255,0.92) !important; }
+    .cal-amt {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--red);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .cal-cell.lvl-1 { background: rgba(255, 149, 0, 0.14); }
+    .cal-cell.lvl-2 { background: rgba(255, 59, 48, 0.16); }
+    .cal-cell.lvl-3 { background: rgba(255, 59, 48, 0.30); }
+
+    /* Analytics */
+    .segment-control {
+      display: flex;
+      background: var(--card-2);
+      padding: 3px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .segment-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .segment-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .donut-legend {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--card-2);
+      cursor: pointer;
+    }
+    .legend-item.active { outline: 2px solid var(--primary); }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .rank-row {
+      margin-bottom: 10px;
+    }
+    .rank-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .rank-bar-bg {
+      height: 8px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rank-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+    .trend-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 120px;
+      padding-top: 16px;
+      overflow-x: auto;
+    }
+    .trend-col {
+      flex: 1;
+      min-width: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .trend-bar {
+      width: 100%;
+      max-width: 18px;
+      background: var(--primary);
+      border-radius: 5px 5px 2px 2px;
+      min-height: 2px;
+    }
+    .trend-lbl {
+      font-size: 9px;
+      color: var(--text-3);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 24px 24px 0 0;
+      padding: 16px 16px calc(20px + var(--safe-bottom));
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border);
+      margin: 0 auto 12px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .form-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-2);
+      margin: 10px 0 6px;
+      display: block;
+    }
+    .form-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    .amount-input {
+      font-size: 28px;
+      font-weight: 800;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      padding: 12px 14px;
+    }
+    .calc-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .calc-btn {
+      flex: 1;
+      min-width: 56px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .autocomplete-box {
+      position: relative;
+    }
+    .suggest-list {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+      z-index: 20;
+      max-height: 180px;
+      overflow-y: auto;
+      display: none;
+    }
+    .suggest-list.show { display: block; }
+    .suggest-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-sub { font-size: 11px; color: var(--text-3); }
+
+    /* Mandatory confirm box */
+    .confirm-box {
+      background: var(--card-2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 14px;
+    }
+    .confirm-box.checked {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+    .confirm-summary {
+      font-size: 12px;
+      color: var(--text-2);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .confirm-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .confirm-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--green);
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 12px;
+      cursor: pointer;
+      transition: opacity 0.2s, background 0.2s;
+    }
+    .btn-primary:disabled {
+      background: #9ca3af;
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger {
+      border: 1px solid var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(28, 28, 30, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--text-3);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<div class="app-container">
+
+  <!-- TAB 1: 账单 (Home) -->
+  <section id="tab-home" class="tab-view active">
+    <div class="page-header">
+      <h1 class="page-title">账单</h1>
+      <button class="header-pill" id="home-month-label" onclick="switchTab('calendar')"></button>
+    </div>
+
+    <div class="card summary-hero">
+      <div class="summary-label">本月总支出</div>
+      <div class="summary-amount" id="hero-expense">RM 0.00</div>
+      <div class="summary-row">
+        <div class="summary-sub-box">
+          <div>本月收入</div>
+          <div class="summary-sub-val" id="hero-income">RM 0.00</div>
+        </div>
+        <div class="summary-sub-box">
+          <div>日均可用额度</div>
+          <div class="summary-sub-val" id="hero-daily-safe">RM 0.00</div>
+        </div>
+      </div>
+      <div class="budget-meta">
+        <span id="budget-text">预算 RM 1,500.00</span>
+        <span id="budget-percent">0%</span>
+      </div>
+      <div class="budget-bar-bg">
+        <div class="budget-bar-fill" id="budget-bar" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- 固定月账单提醒 -->
+    <div id="fixed-bill-reminder"></div>
+
+    <!-- 搜索与筛选 -->
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="search-input" placeholder="搜索备注、地点或分类（如：车费、MRT）" oninput="renderHome()">
+      <button class="mini-btn" onclick="document.getElementById('search-input').value='';renderHome();">清除</button>
+    </div>
+    <div class="pill-scroll" id="home-cat-filters"></div>
+
+    <!-- 账单列表 -->
+    <div id="tx-list-container"></div>
+  </section>
+
+  <!-- TAB 2: 日历 (Calendar) -->
+  <section id="tab-calendar" class="tab-view">
+    <div class="page-header">
+      <h1 class="page-title">日历</h1>
+      <button class="header-pill" onclick="jumpCalendarToday()">回到今天</button>
+    </div>
+
+    <div class="card">
+      <div class="cal-header">
+        <button class="btn-secondary" style="padding:6px 12px;" onclick="changeCalMonth(-1)">◀</button>
+        <strong id="cal-month-title" style="font-size:16px;"></strong>
+        <button class="btn-secondary" style="padding:6px 12px;" onclick="changeCalMonth(1)">▶</button>
+      </div>
+      <div class="cal-weekdays">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <div style="font-size:16px;font-weight:700;" id="cal-selected-date-title"></div>
+          <div style="font-size:12px;color:var(--text-2);margin-top:2px;" id="cal-selected-summary"></div>
+        </div>
+        <button class="header-pill" onclick="openAddModalForSelectedDate()">+ 补记这一天</button>
+      </div>
+      <div id="cal-day-tx-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 统计 (Analytics) -->
+  <section id="tab-stats" class="tab-view">
+    <div class="page-header">
+      <h1 class="page-title">统计</h1>
+      <span class="badge" id="stats-count-badge">0 笔</span>
+    </div>
+
+    <div class="segment-control">
+      <button class="segment-btn" data-period="week" onclick="setStatsPeriod('week')">本周</button>
+      <button class="segment-btn active" data-period="month" onclick="setStatsPeriod('month')">本月</button>
+      <button class="segment-btn" data-period="year" onclick="setStatsPeriod('year')">本年</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+        <span style="font-size:13px;color:var(--text-2);font-weight:600;">期间总支出</span>
+        <strong style="font-size:24px;" id="stats-total-expense">RM 0.00</strong>
+      </div>
+      <div style="font-size:12px;color:var(--text-2);margin-bottom:6px;display:flex;justify-content:space-between;">
+        <span id="need-label">刚需 0%</span>
+        <span id="want-label">想要 0%</span>
+      </div>
+      <div style="height:10px;border-radius:999px;overflow:hidden;display:flex;background:var(--card-2);">
+        <div id="need-bar" style="background:var(--green);width:50%;transition:width 0.3s;"></div>
+        <div id="want-bar" style="background:var(--orange);width:50%;transition:width 0.3s;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:10px;">分类占比（扇形图）</div>
+      <div class="donut-wrap">
+        <div id="donut-chart-box" style="position:relative;width:190px;height:190px;"></div>
+        <div class="donut-legend" id="donut-legend"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:10px;">消费趋势</div>
+      <div class="trend-bars" id="trend-bars"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:10px;">📍 消费地点 / 商家排行</div>
+      <div id="rank-locations"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:10px;">📂 分类排行</div>
+      <div id="rank-categories"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:10px;">💳 支付方式排行</div>
+      <div id="rank-payments"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 设置 (Settings) -->
+  <section id="tab-settings" class="tab-view">
+    <div class="page-header">
+      <h1 class="page-title">设置</h1>
+    </div>
+
+    <div class="card">
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:600;">货币单位</div>
+          <div style="font-size:12px;color:var(--text-3);">默认马币 RM</div>
+        </div>
+        <select id="set-currency" class="form-input" style="width:110px;" onchange="updateSettings()">
+          <option value="RM">RM (马币)</option>
+          <option value="¥">¥ (RMB)</option>
+          <option value="$">$ (USD)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:600;">每月预算</div>
+          <div style="font-size:12px;color:var(--text-3);">用于计算进度条与日均额度</div>
+        </div>
+        <input id="set-budget" type="number" class="form-input" style="width:130px;text-align:right;" onchange="updateSettings()">
+      </div>
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:600;">深色模式</div>
+          <div style="font-size:12px;color:var(--text-3);">夜间记账更护眼</div>
+        </div>
+        <input id="set-dark" type="checkbox" style="width:22px;height:22px;accent-color:var(--primary);" onchange="toggleDarkMode()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-weight:700;">固定月账单提醒</div>
+        <button class="mini-btn copy" onclick="addFixedBillPrompt()">+ 新增</button>
+      </div>
+      <div id="fixed-bills-list"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:6px;">备份与恢复（本地隐私保护）</div>
+      <div id="backup-status" style="font-size:12px;color:var(--text-2);margin-bottom:10px;"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn-secondary" onclick="exportCSV()">📊 导出 CSV 表格（Excel 可打开）</button>
+        <button class="btn-secondary" onclick="exportJSON()">💾 导出 JSON 完整备份</button>
+        <label class="btn-secondary" style="text-align:center;display:block;">
+          📥 导入 JSON 备份文件
+          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px;color:var(--red);">危险操作</div>
+      <button class="btn-danger" style="width:100%;" onclick="clearAllData()">清空所有账单数据</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- 底部导航栏 -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      账单
+    </button>
+    <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      日历
+    </button>
+    <button class="fab-btn" onclick="openAddModal()" aria-label="记一笔">+</button>
+    <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10l7 4"/><circle cx="12" cy="12" r="9"/></svg>
+      统计
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.01a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51h.01a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.01a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      设置
+    </button>
+  </div>
+</nav>
+
+<!-- 记账 / 编辑 弹窗 -->
+<div class="modal-overlay" id="tx-modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <strong style="font-size:18px;" id="modal-title">记一笔</strong>
+      <button class="mini-btn" onclick="closeModal()">取消</button>
+    </div>
+
+    <!-- 常用模板 -->
+    <div id="template-bar-wrap" style="margin-bottom:8px;">
+      <div class="form-label" style="margin-top:0;">⚡ 常用模板（点一下秒填）</div>
+      <div class="pill-scroll" id="template-bar" style="margin-bottom:0;"></div>
+    </div>
+
+    <!-- 支出/收入切换 -->
+    <div class="segment-control">
+      <button class="segment-btn active" id="type-expense-btn" onclick="setTxType('expense')">支出</button>
+      <button class="segment-btn" id="type-income-btn" onclick="setTxType('income')">收入</button>
+    </div>
+
+    <!-- 金额输入与小算盘 -->
+    <label class="form-label">金额 (<span id="modal-currency">RM</span>) — 支持简单加减如 12+3.5</label>
+    <input type="text" id="tx-amount" class="form-input amount-input" placeholder="0.00" inputmode="decimal" oninput="updateConfirmSummary()">
+    <div class="calc-row">
+      <button class="calc-btn" onclick="addAmount(1)">+1</button>
+      <button class="calc-btn" onclick="addAmount(5)">+5</button>
+      <button class="calc-btn" onclick="addAmount(10)">+10</button>
+      <button class="calc-btn" onclick="appendOp('+')">+</button>
+      <button class="calc-btn" onclick="appendOp('-')">-</button>
+      <button class="calc-btn" onclick="evalAmount()">=</button>
+      <button class="calc-btn" style="color:var(--red);" onclick="document.getElementById('tx-amount').value='';updateConfirmSummary();">清零</button>
+    </div>
+
+    <!-- 备注与智能关键词联想 -->
+    <label class="form-label">备注 / 标题（输入关键词如“车费”自动联想）</label>
+    <div class="autocomplete-box">
+      <input type="text" id="tx-note" class="form-input" placeholder="例如：车费 - MRT、茶室午餐" autocomplete="off" oninput="onNoteInput()" onfocus="onNoteInput()">
+      <div class="suggest-list" id="note-suggest-list"></div>
+    </div>
+
+    <!-- 分类 -->
+    <label class="form-label">分类</label>
+    <div class="cat-grid" id="modal-cat-grid"></div>
+
+    <!-- 消费地点 -->
+    <label class="form-label">消费地点 / 商家</label>
+    <div class="autocomplete-box">
+      <input type="text" id="tx-location" class="form-input" placeholder="例如：Mamak、Grab、Shopee、MRT" autocomplete="off" oninput="onLocationInput()">
+      <div class="suggest-list" id="loc-suggest-list"></div>
+    </div>
+
+    <!-- 支付方式 -->
+    <label class="form-label">支付方式</label>
+    <div class="pill-scroll" id="modal-pay-pills"></div>
+
+    <!-- 刚需 / 想要 & 日期 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+      <div id="need-want-wrap">
+        <label class="form-label" style="margin-top:4px;">消费属性</label>
+        <div class="segment-control" style="margin-bottom:0;">
+          <button class="segment-btn active" id="nw-need" onclick="setNeedWant('need')">刚需</button>
+          <button class="segment-btn" id="nw-want" onclick="setNeedWant('want')">想要</button>
+        </div>
+      </div>
+      <div>
+        <label class="form-label" style="margin-top:4px;">日期</label>
+        <input type="date" id="tx-date" class="form-input" onchange="updateConfirmSummary()">
+      </div>
+    </div>
+
+    <!-- 保存为常用模板 -->
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);margin-top:12px;cursor:pointer;">
+      <input type="checkbox" id="save-as-template" style="width:17px;height:17px;accent-color:var(--primary);">
+      同时保存为顶部「常用模板」
+    </label>
+
+    <!-- 强制打勾确认防误触 -->
+    <div class="confirm-box" id="confirm-box">
+      <div class="confirm-summary" id="confirm-summary">将记录：支出 RM 0.00</div>
+      <label class="confirm-label">
+        <input type="checkbox" id="confirm-check" onchange="onConfirmCheckChange()">
+        <span>✅ 我已核对金额与内容无误</span>
+      </label>
+    </div>
+
+    <button class="btn-primary" id="save-tx-btn" disabled onclick="saveTransaction()">保存记录</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'rm_expense_tracker_v1';
+
+const EXPENSE_CATS = [
+  { id: '餐饮美食', icon: '🍜', color: '#ff9500' },
+  { id: '交通出行', icon: '🚗', color: '#007aff' },
+  { id: '购物消费', icon: '🛍️', color: '#af52de' },
+  { id: '日常家居', icon: '🏠', color: '#5856d6' },
+  { id: '娱乐休闲', icon: '🎮', color: '#ff2d55' },
+  { id: '医疗健康', icon: '💊', color: '#34c759' },
+  { id: '订阅固定', icon: '📱', color: '#32ade6' },
+  { id: '其他', icon: '📌', color: '#8e8e93' }
+];
+
+const INCOME_CATS = [
+  { id: '工资收入', icon: '💰', color: '#34c759' },
+  { id: '兼职副业', icon: '💼', color: '#30b0c7' },
+  { id: '奖金津贴', icon: '🎁', color: '#ff9500' },
+  { id: '其他收入', icon: '✨', color: '#5856d6' }
+];
+
+const PAYMENT_METHODS = ['TNG eWallet', '银行/DuitNow', '信用卡', '现金', 'GXBank/数字银行'];
+
+let state = loadState();
+let editingId = null;
+let currentTxType = 'expense';
+let currentCat = '餐饮美食';
+let currentPay = 'TNG eWallet';
+let currentNW = 'need';
+let homeFilterCat = '全部';
+let statsPeriod = 'month';
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let calSelectedDate = todayStr();
+let activeDonutCat = null;
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function daysAgoStr(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function defaultState() {
+  return {
+    settings: {
+      currency: 'RM',
+      budget: 1500,
+      darkMode: false,
+      lastBackup: null
+    },
+    transactions: [
+      { id: 's1', type: 'expense', amount: 4.30, category: '交通出行', note: '车费 - MRT Park n Ride', location: 'MRT Station', payment: 'TNG eWallet', needWant: 'need', date: todayStr() },
+      { id: 's2', type: 'expense', amount: 10.50, category: '餐饮美食', note: '茶室午餐', location: '附近茶室', payment: '现金', needWant: 'need', date: todayStr() },
+      { id: 's3', type: 'expense', amount: 12.00, category: '交通出行', note: '车费 - Grab 去学校', location: 'Grab', payment: 'TNG eWallet', needWant: 'need', date: daysAgoStr(1) },
+      { id: 's4', type: 'expense', amount: 11.90, category: '餐饮美食', note: '奶茶', location: 'Chagee / 霸王茶姬', payment: 'TNG eWallet', needWant: 'want', date: daysAgoStr(1) },
+      { id: 's5', type: 'expense', amount: 35.00, category: '订阅固定', note: '手机电话费', location: 'CelcomDigi', payment: '银行/DuitNow', needWant: 'need', date: daysAgoStr(3) },
+      { id: 's6', type: 'income', amount: 2800.00, category: '工资收入', note: '本月薪水', location: '公司转账', payment: '银行/DuitNow', needWant: 'need', date: daysAgoStr(5) }
+    ],
+    templates: [
+      { id: 't1', type: 'expense', amount: 4.30, category: '交通出行', note: '车费 - MRT Park n Ride', location: 'MRT Station', payment: 'TNG eWallet', needWant: 'need' },
+      { id: 't2', type: 'expense', amount: 10.50, category: '餐饮美食', note: '茶室午餐', location: '附近茶室', payment: '现金', needWant: 'need' }
+    ],
+    fixedBills: [
+      { id: 'f1', title: '手机电话费', amount: 35.00, day: 15, category: '订阅固定', location: 'CelcomDigi', payment: '银行/DuitNow' }
+    ]
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const def = defaultState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+    return JSON.parse(raw);
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function fmt(num) {
+  const cur = state.settings.currency || 'RM';
+  return `${cur} ${Number(num || 0).toFixed(2)}`;
+}
+
+function getCatMeta(catId) {
+  return [...EXPENSE_CATS, ...INCOME_CATS].find(c => c.id === catId) || { icon: '📌', color: '#8e8e93' };
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.style.display = 'none', 2200);
+}
+
+/* Navigation */
+function switchTab(tab) {
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'home') renderHome();
+  if (tab === 'calendar') renderCalendar();
+  if (tab === 'stats') renderStats();
+  if (tab === 'settings') renderSettings();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* Home Render */
+function renderHome() {
+  const now = new Date();
+  const ym = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  document.getElementById('home-month-label').textContent = `${now.getFullYear()}年${now.getMonth()+1}月`;
+
+  const monthTxs = state.transactions.filter(t => t.date.startsWith(ym));
+  const mExpense = monthTxs.filter(t => t.type === 'expense').reduce((s,t) => s + t.amount, 0);
+  const mIncome = monthTxs.filter(t => t.type === 'income').reduce((s,t) => s + t.amount, 0);
+  const budget = Number(state.settings.budget || 0);
+  const pct = budget > 0 ? Math.round((mExpense / budget) * 100) : 0;
+
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const remainingDays = Math.max(1, daysInMonth - now.getDate() + 1);
+  const remainingBudget = budget - mExpense;
+  const dailySafe = remainingBudget > 0 ? remainingBudget / remainingDays : 0;
+
+  document.getElementById('hero-expense').textContent = fmt(mExpense);
+  document.getElementById('hero-income').textContent = fmt(mIncome);
+  document.getElementById('hero-daily-safe').textContent = budget > 0 ? fmt(dailySafe) : '未设预算';
+  document.getElementById('budget-text').textContent = `预算 ${fmt(budget)}（剩余 ${fmt(Math.max(0, remainingBudget))}）`;
+  document.getElementById('budget-percent').textContent = `${pct}%`;
+  const bar = document.getElementById('budget-bar');
+  bar.style.width = `${Math.min(100, pct)}%`;
+  bar.className = 'budget-bar-fill' + (pct >= 100 ? ' danger' : pct >= 80 ? ' warn' : '');
+
+  // Fixed bill reminder
+  const remBox = document.getElementById('fixed-bill-reminder');
+  const dueBills = (state.fixedBills || []).filter(b => b.day <= now.getDate() + 3);
+  if (dueBills.length > 0) {
+    remBox.innerHTML = `<div class="card" style="padding:12px 14px;background:var(--orange-soft);border-color:var(--orange);">
+      <div style="font-size:12px;font-weight:700;color:var(--orange);margin-bottom:6px;">⏰ 固定月账单提醒</div>
+      ${dueBills.map(b => `<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:4px 0;">
+        <span>${b.title}（每月${b.day}号 · ${fmt(b.amount)}）</span>
+        <button class="mini-btn copy" onclick="applyFixedBill('${b.id}')">一键入账</button>
+      </div>`).join('')}
+    </div>`;
+  } else {
+    remBox.innerHTML = '';
+  }
+
+  // Category filter pills
+  const cats = ['全部', ...EXPENSE_CATS.map(c => c.id)];
+  document.getElementById('home-cat-filters').innerHTML = cats.map(c =>
+    `<button class="filter-pill ${homeFilterCat === c ? 'active' : ''}" onclick="homeFilterCat='${c}';renderHome();">${c}</button>`
+  ).join('');
+
+  // Search & filter
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  const filtered = state.transactions
+    .filter(t => homeFilterCat === '全部' || t.category === homeFilterCat)
+    .filter(t => !q || `${t.note} ${t.location} ${t.category} ${t.payment}`.toLowerCase().includes(q))
+    .sort((a,b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+  const container = document.getElementById('tx-list-container');
+  if (!filtered.length) {
+    container.innerHTML = `<div class="card empty-state">没有找到相关记录<br>点击底部「+」开始记账吧</div>`;
+    return;
+  }
+
+  const groups = {};
+  filtered.forEach(t => {
+    if (!groups[t.date]) groups[t.date] = [];
+    groups[t.date].push(t);
+  });
+
+  container.innerHTML = Object.keys(groups).map(date => {
+    const items = groups[date];
+    const dayExp = items.filter(i => i.type === 'expense').reduce((s,i) => s + i.amount, 0);
+    return `
+      <div class="date-group-header">
+        <span>${formatDateLabel(date)}</span>
+        <span>支出 ${fmt(dayExp)}</span>
+      </div>
+      <div class="card" style="padding:2px 14px;">
+        ${items.map(renderTxRow).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+function formatDateLabel(dateStr) {
+  const t = todayStr();
+  const y = daysAgoStr(1);
+  if (dateStr === t) return `今天 · ${dateStr}`;
+  if (dateStr === y) return `昨天 · ${dateStr}`;
+  return dateStr;
+}
+
+function renderTxRow(t) {
+  const meta = getCatMeta(t.category);
+  const nwBadge = t.type === 'expense'
+    ? `<span class="badge ${t.needWant === 'want' ? 'want' : 'need'}">${t.needWant === 'want' ? '想要' : '刚需'}</span>`
+    : '';
+  return `
+    <div class="tx-item">
+      <div class="tx-icon">${meta.icon}</div>
+      <div class="tx-main">
+        <div class="tx-title">${escapeHtml(t.note || t.category)}</div>
+        <div class="tx-badges">
+          ${t.location ? `<span class="badge">📍${escapeHtml(t.location)}</span>` : ''}
+          <span class="badge">${escapeHtml(t.payment || 'TNG eWallet')}</span>
+          ${nwBadge}
+        </div>
+      </div>
+      <div class="tx-right">
+        <div class="tx-amount ${t.type}">${t.type === 'expense' ? '-' : '+'}${fmt(t.amount)}</div>
+        <div class="tx-actions">
+          <button class="mini-btn copy" onclick="copyTx('${t.id}')">复制</button>
+          <button class="mini-btn" onclick="editTx('${t.id}')">改</button>
+          <button class="mini-btn del" onclick="deleteTx('${t.id}')">删</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+/* Modal & Form */
+function openAddModal(preset = null) {
+  editingId = null;
+  document.getElementById('modal-title').textContent = preset && preset.isEdit ? '编辑记录' : '记一笔';
+  document.getElementById('modal-currency').textContent = state.settings.currency || 'RM';
+  document.getElementById('confirm-check').checked = false;
+  document.getElementById('save-as-template').checked = false;
+  document.getElementById('save-tx-btn').disabled = true;
+  document.getElementById('confirm-box').classList.remove('checked');
+
+  setTxType(preset?.type || 'expense');
+  currentCat = preset?.category || (currentTxType === 'expense' ? EXPENSE_CATS[0].id : INCOME_CATS[0].id);
+  currentPay = preset?.payment || PAYMENT_METHODS[0];
+  currentNW = preset?.needWant || 'need';
+
+  document.getElementById('tx-amount').value = preset?.amount != null ? Number(preset.amount).toFixed(2) : '';
+  document.getElementById('tx-note').value = preset?.note || '';
+  document.getElementById('tx-location').value = preset?.location || '';
+  document.getElementById('tx-date').value = preset?.date || todayStr();
+
+  renderTemplateBar();
+  renderModalCats();
+  renderModalPayments();
+  setNeedWant(currentNW);
+  updateConfirmSummary();
+  document.getElementById('note-suggest-list').classList.remove('show');
+  document.getElementById('loc-suggest-list').classList.remove('show');
+  document.getElementById('tx-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('tx-modal').classList.remove('open');
+}
+
+function renderTemplateBar() {
+  const wrap = document.getElementById('template-bar-wrap');
+  const bar = document.getElementById('template-bar');
+  if (!state.templates || !state.templates.length) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  bar.innerHTML = state.templates.map(tp => `
+    <button class="filter-pill" onclick="applyTemplate('${tp.id}')">
+      ${getCatMeta(tp.category).icon} ${escapeHtml(tp.note || tp.category)} (${fmt(tp.amount)})
+    </button>
+  `).join('');
+}
+
+function applyTemplate(id) {
+  const tp = state.templates.find(t => t.id === id);
+  if (!tp) return;
+  setTxType(tp.type || 'expense');
+  currentCat = tp.category;
+  currentPay = tp.payment || PAYMENT_METHODS[0];
+  currentNW = tp.needWant || 'need';
+  document.getElementById('tx-amount').value = Number(tp.amount).toFixed(2);
+  document.getElementById('tx-note').value = tp.note || '';
+  document.getElementById('tx-location').value = tp.location || '';
+  renderModalCats();
+  renderModalPayments();
+  setNeedWant(currentNW);
+  updateConfirmSummary();
+  showToast('已填充常用模板，请打勾确认');
+}
+
+function setTxType(type) {
+  currentTxType = type;
+  document.getElementById('type-expense-btn').classList.toggle('active', type === 'expense');
+  document.getElementById('type-income-btn').classList.toggle('active', type === 'income');
+  document.getElementById('need-want-wrap').style.display = type === 'expense' ? 'block' : 'none';
+  const list = type === 'expense' ? EXPENSE_CATS : INCOME_CATS;
+  if (!list.some(c => c.id === currentCat)) currentCat = list[0].id;
+  renderModalCats();
+  updateConfirmSummary();
+}
+
+function renderModalCats() {
+  const list = currentTxType === 'expense' ? EXPENSE_CATS : INCOME_CATS;
+  document.getElementById('modal-cat-grid').innerHTML = list.map(c => `
+    <button type="button" class="cat-btn ${currentCat === c.id ? 'active' : ''}" onclick="currentCat='${c.id}';renderModalCats();updateConfirmSummary();">
+      <span style="font-size:20px;">${c.icon}</span>
+      <span>${c.id}</span>
+    </button>
+  `).join('');
+}
+
+function renderModalPayments() {
+  document.getElementById('modal-pay-pills').innerHTML = PAYMENT_METHODS.map(p => `
+    <button type="button" class="filter-pill ${currentPay === p ? 'active' : ''}" onclick="currentPay='${p}';renderModalPayments();">${p}</button>
+  `).join('');
+}
+
+function setNeedWant(nw) {
+  currentNW = nw;
+  document.getElementById('nw-need').classList.toggle('active', nw === 'need');
+  document.getElementById('nw-want').classList.toggle('active', nw === 'want');
+}
+
+/* Simple Calculator Helpers */
+function parseAmountExpr() {
+  const raw = document.getElementById('tx-amount').value.replace(/[^0-9+\-.]/g, '');
+  if (!raw) return 0;
+  try {
+    const val = Function(`"use strict"; return (${raw})`)();
+    return isFinite(val) && val >= 0 ? Number(val) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function addAmount(n) {
+  const cur = parseAmountExpr();
+  document.getElementById('tx-amount').value = (cur + n).toFixed(2);
+  updateConfirmSummary();
+}
+
+function appendOp(op) {
+  const el = document.getElementById('tx-amount');
+  if (el.value && !/[+\-]$/.test(el.value)) el.value += op;
+}
+
+function evalAmount() {
+  const v = parseAmountExpr();
+  document.getElementById('tx-amount').value = v > 0 ? v.toFixed(2) : '';
+  updateConfirmSummary();
+}
+
+/* Smart Keyword Autocomplete */
+function onNoteInput() {
+  const q = document.getElementById('tx-note').value.trim().toLowerCase();
+  const box = document.getElementById('note-suggest-list');
+  if (!q) { box.classList.remove('show'); updateConfirmSummary(); return; }
+
+  const seen = new Set();
+  const matches = [];
+  for (const t of state.transactions) {
+    if (t.type !== currentTxType) continue;
+    const key = `${t.note}|${t.location}|${t.category}`;
+    if (seen.has(key)) continue;
+    if ((t.note || '').toLowerCase().includes(q) || (t.location || '').toLowerCase().includes(q)) {
+      seen.add(key);
+      matches.push(t);
+    }
+    if (matches.length >= 6) break;
+  }
+
+  if (!matches.length) {
+    box.classList.remove('show');
+    return;
+  }
+  box.innerHTML = matches.map((m, idx) => `
+    <div class="suggest-item" onclick='applySuggestion(${JSON.stringify(m).replace(/'/g, "&#39;")})'>
+      <div>
+        <div style="font-weight:600;">${escapeHtml(m.note)}</div>
+        <div class="suggest-sub">${m.category}${m.location ? ' · ' + escapeHtml(m.location) : ''} · ${m.payment || ''}</div>
+      </div>
+      <strong style="color:var(--primary);">${fmt(m.amount)}</strong>
+    </div>
+  `).join('');
+  box.classList.add('show');
+}
+
+function applySuggestion(m) {
+  currentCat = m.category;
+  currentPay = m.payment || PAYMENT_METHODS[0];
+  currentNW = m.needWant || 'need';
+  document.getElementById('tx-note').value = m.note || '';
+  document.getElementById('tx-location').value = m.location || '';
+  document.getElementById('tx-amount').value = Number(m.amount).toFixed(2);
+  renderModalCats();
+  renderModalPayments();
+  setNeedWant(currentNW);
+  document.getElementById('note-suggest-list').classList.remove('show');
+  updateConfirmSummary();
+}
+
+function onLocationInput() {
+  const q = document.getElementById('tx-location').value.trim().toLowerCase();
+  const box = document.getElementById('loc-suggest-list');
+  const locs = [...new Set(state.transactions.map(t => t.location).filter(Boolean))];
+  const matches = q ? locs.filter(l => l.toLowerCase().includes(q)).slice(0, 5) : [];
+  if (!matches.length) { box.classList.remove('show'); return; }
+  box.innerHTML = matches.map(l => `<div class="suggest-item" onclick="document.getElementById('tx-location').value='${escapeHtml(l)}';document.getElementById('loc-suggest-list').classList.remove('show');"><span>📍 ${escapeHtml(l)}</span></div>`).join('');
+  box.classList.add('show');
+}
+
+/* Mandatory Confirm Checkbox */
+function updateConfirmSummary() {
+  const amt = parseAmountExpr();
+  const loc = document.getElementById('tx-location').value.trim();
+  const typeLabel = currentTxType === 'expense' ? '支出' : '收入';
+  document.getElementById('confirm-summary').textContent =
+    `将记录：${typeLabel} ${fmt(amt)} · ${currentCat}${loc ? ' · ' + loc : ''}`;
+}
+
+function onConfirmCheckChange() {
+  const checked = document.getElementById('confirm-check').checked;
+  document.getElementById('save-tx-btn').disabled = !checked;
+  document.getElementById('confirm-box').classList.toggle('checked', checked);
+}
+
+function saveTransaction() {
+  if (!document.getElementById('confirm-check').checked) return;
+  const amount = parseAmountExpr();
+  if (amount <= 0) {
+    showToast('请输入大于 0 的金额');
+    return;
+  }
+  const tx = {
+    id: editingId || 'tx_' + Date.now(),
+    type: currentTxType,
+    amount: Number(amount.toFixed(2)),
+    category: currentCat,
+    note: document.getElementById('tx-note').value.trim() || currentCat,
+    location: document.getElementById('tx-location').value.trim(),
+    payment: currentPay,
+    needWant: currentNW,
+    date: document.getElementById('tx-date').value || todayStr()
+  };
+
+  if (editingId) {
+    const idx = state.transactions.findIndex(t => t.id === editingId);
+    if (idx !== -1) state.transactions[idx] = tx;
+  } else {
+    state.transactions.unshift(tx);
+  }
+
+  if (document.getElementById('save-as-template').checked) {
+    state.templates.unshift({
+      id: 'tp_' + Date.now(),
+      type: tx.type,
+      amount: tx.amount,
+      category: tx.category,
+      note: tx.note,
+      location: tx.location,
+      payment: tx.payment,
+      needWant: tx.needWant
+    });
+  }
+
+  saveState();
+  closeModal();
+  renderHome();
+  renderCalendar();
+  renderStats();
+  showToast('已成功记录 ✅');
+}
+
+function copyTx(id) {
+  const t = state.transactions.find(x => x.id === id);
+  if (!t) return;
+  openAddModal({ ...t, date: todayStr(), isEdit: false });
+  showToast('已复制内容，核对后打勾保存');
+}
+
+function editTx(id) {
+  const t = state.transactions.find(x => x.id === id);
+  if (!t) return;
+  openAddModal({ ...t, isEdit: true });
+  editingId = id;
+}
+
+function deleteTx(id) {
+  if (!confirm('确定要删除这笔记录吗？')) return;
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  saveState();
+  renderHome();
+  renderCalendar();
+  renderStats();
+  showToast('已删除');
+}
+
+/* Calendar Tab */
+function changeCalMonth(delta) {
+  calMonth += delta;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+
+function jumpCalendarToday() {
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+  calSelectedDate = todayStr();
+  renderCalendar();
+}
+
+function renderCalendar() {
+  document.getElementById('cal-month-title').textContent = `${calYear}年 ${calMonth + 1}月`;
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const grid = document.getElementById('cal-grid');
+  let html = '';
+
+  for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+  const today = todayStr();
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayExp = state.transactions.filter(t => t.date === ds && t.type === 'expense').reduce((s,t) => s + t.amount, 0);
+    const lvl = dayExp >= 100 ? 'lvl-3' : dayExp >= 40 ? 'lvl-2' : dayExp > 0 ? 'lvl-1' : '';
+    html += `
+      <div class="cal-cell ${lvl} ${ds === today ? 'today' : ''} ${ds === calSelectedDate ? 'selected' : ''}" onclick="calSelectedDate='${ds}';renderCalendar();">
+        <span>${d}</span>
+        <span class="cal-amt">${dayExp > 0 ? dayExp.toFixed(0) : ''}</span>
+      </div>
+    `;
+  }
+  grid.innerHTML = html;
+
+  const dayTxs = state.transactions.filter(t => t.date === calSelectedDate);
+  const dExp = dayTxs.filter(t => t.type === 'expense').reduce((s,t) => s + t.amount, 0);
+  const dInc = dayTxs.filter(t => t.type === 'income').reduce((s,t) => s + t.amount, 0);
+  document.getElementById('cal-selected-date-title').textContent = calSelectedDate;
+  document.getElementById('cal-selected-summary').textContent = `支出 ${fmt(dExp)} · 收入 ${fmt(dInc)}`;
+  document.getElementById('cal-day-tx-list').innerHTML = dayTxs.length
+    ? dayTxs.map(renderTxRow).join('')
+    : `<div class="empty-state" style="padding:14px;">这一天还没有记录</div>`;
+}
+
+function openAddModalForSelectedDate() {
+  openAddModal({ date: calSelectedDate });
+}
+
+/* Analytics Tab (Pure SVG Donut Chart) */
+function setStatsPeriod(p) {
+  statsPeriod = p;
+  document.querySelectorAll('#tab-stats .segment-btn').forEach(b => b.classList.toggle('active', b.dataset.period === p));
+  renderStats();
+}
+
+function getFilteredStatsTxs() {
+  const now = new Date();
+  const ym = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const y = `${now.getFullYear()}`;
+  return state.transactions.filter(t => {
+    if (t.type !== 'expense') return false;
+    if (statsPeriod === 'year') return t.date.startsWith(y);
+    if (statsPeriod === 'month') return t.date.startsWith(ym);
+    const diff = (now - new Date(t.date + 'T00:00:00')) / 86400000;
+    return diff >= 0 && diff < 7;
+  });
+}
+
+function renderStats() {
+  const txs = getFilteredStatsTxs();
+  const total = txs.reduce((s,t) => s + t.amount, 0);
+  document.getElementById('stats-count-badge').textContent = `${txs.length} 笔`;
+  document.getElementById('stats-total-expense').textContent = fmt(total);
+
+  const needAmt = txs.filter(t => t.needWant !== 'want').reduce((s,t) => s + t.amount, 0);
+  const wantAmt = txs.filter(t => t.needWant === 'want').reduce((s,t) => s + t.amount, 0);
+  const needPct = total > 0 ? Math.round((needAmt / total) * 100) : 0;
+  const wantPct = total > 0 ? 100 - needPct : 0;
+  document.getElementById('need-label').textContent = `刚需 ${fmt(needAmt)} (${needPct}%)`;
+  document.getElementById('want-label').textContent = `想要 ${fmt(wantAmt)} (${wantPct}%)`;
+  document.getElementById('need-bar').style.width = `${total > 0 ? needPct : 50}%`;
+  document.getElementById('want-bar').style.width = `${total > 0 ? wantPct : 50}%`;
+
+  // Category aggregation
+  const catMap = {};
+  txs.forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + t.amount; });
+  const catArr = Object.entries(catMap).sort((a,b) => b[1] - a[1]);
+
+  renderDonut(catArr, total);
+  renderRankList('rank-categories', catArr.map(([k,v]) => ({ label: `${getCatMeta(k).icon} ${k}`, val: v, color: getCatMeta(k).color })), total);
+
+  // Location aggregation
+  const locMap = {};
+  txs.forEach(t => {
+    const loc = t.location || '未填写地点';
+    locMap[loc] = (locMap[loc] || 0) + t.amount;
+  });
+  const locArr = Object.entries(locMap).sort((a,b) => b[1] - a[1]).slice(0, 6);
+  renderRankList('rank-locations', locArr.map(([k,v]) => ({ label: `📍 ${k}`, val: v, color: '#ff9500' })), total);
+
+  // Payment aggregation
+  const payMap = {};
+  txs.forEach(t => {
+    const p = t.payment || 'TNG eWallet';
+    payMap[p] = (payMap[p] || 0) + t.amount;
+  });
+  const payArr = Object.entries(payMap).sort((a,b) => b[1] - a[1]);
+  renderRankList('rank-payments', payArr.map(([k,v]) => ({ label: `💳 ${k}`, val: v, color: '#34c759' })), total);
+
+  // Trend bars
+  const dayMap = {};
+  txs.forEach(t => { dayMap[t.date] = (dayMap[t.date] || 0) + t.amount; });
+  const days = Object.keys(dayMap).sort();
+  const maxVal = Math.max(1, ...Object.values(dayMap));
+  document.getElementById('trend-bars').innerHTML = days.length
+    ? days.map(d => {
+        const h = Math.max(4, Math.round((dayMap[d] / maxVal) * 86));
+        return `<div class="trend-col" title="${d}: ${fmt(dayMap[d])}">
+          <div class="trend-bar" style="height:${h}px;"></div>
+          <div class="trend-lbl">${d.slice(8)}</div>
+        </div>`;
+      }).join('')
+    : `<div class="empty-state" style="width:100%;">暂无支出数据</div>`;
+}
+
+function renderDonut(catArr, total) {
+  const box = document.getElementById('donut-chart-box');
+  const legend = document.getElementById('donut-legend');
+  if (!total || !catArr.length) {
+    box.innerHTML = `<div class="empty-state" style="padding-top:70px;">暂无数据</div>`;
+    legend.innerHTML = '';
+    return;
+  }
+
+  const r = 68, cx = 95, cy = 95, circ = 2 * Math.PI * r;
+  let offset = 0;
+  const slices = catArr.map(([cat, val]) => {
+    const pct = val / total;
+    const len = pct * circ;
+    const color = getCatMeta(cat).color;
+    const strokeW = activeDonutCat === cat ? 30 : 24;
+    const el = `<circle r="${r}" cx="${cx}" cy="${cy}" fill="transparent" stroke="${color}" stroke-width="${strokeW}"
+      stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"
+      style="cursor:pointer;transition:stroke-width 0.2s;" onclick="selectDonutCat('${cat}')"></circle>`;
+    offset += len;
+    return el;
+  }).join('');
+
+  const centerTitle = activeDonutCat ? activeDonutCat : '总支出';
+  const centerVal = activeDonutCat ? fmt(catArr.find(x => x[0] === activeDonutCat)?.[1] || 0) : fmt(total);
+
+  box.innerHTML = `
+    <svg width="190" height="190" viewBox="0 0 190 190">${slices}</svg>
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;">
+      <span style="font-size:11px;color:var(--text-3);">${centerTitle}</span>
+      <strong style="font-size:15px;">${centerVal}</strong>
+    </div>
+  `;
+
+  legend.innerHTML = catArr.map(([cat, val]) => {
+    const pct = Math.round((val / total) * 100);
+    return `<div class="legend-item ${activeDonutCat === cat ? 'active' : ''}" onclick="selectDonutCat('${cat}')">
+      <div style="display:flex;align-items:center;overflow:hidden;">
+        <span class="legend-dot" style="background:${getCatMeta(cat).color};"></span>
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${cat}</span>
+      </div>
+      <strong>${pct}%</strong>
+    </div>`;
+  }).join('');
+}
+
+function selectDonutCat(cat) {
+  activeDonutCat = activeDonutCat === cat ? null : cat;
+  renderStats();
+}
+
+function renderRankList(elId, items, total) {
+  const el = document.getElementById(elId);
+  if (!items.length || !total) {
+    el.innerHTML = `<div class="empty-state" style="padding:12px;">暂无数据</div>`;
+    return;
+  }
+  el.innerHTML = items.map(it => {
+    const pct = Math.round((it.val / total) * 100);
+    return `<div class="rank-row">
+      <div class="rank-top">
+        <span>${escapeHtml(it.label)}</span>
+        <span>${fmt(it.val)} (${pct}%)</span>
+      </div>
+      <div class="rank-bar-bg">
+        <div class="rank-bar-fill" style="width:${pct}%;background:${it.color};"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* Settings & Backup */
+function renderSettings() {
+  document.getElementById('set-currency').value = state.settings.currency || 'RM';
+  document.getElementById('set-budget').value = state.settings.budget || 1500;
+  document.getElementById('set-dark').checked = !!state.settings.darkMode;
+
+  const last = state.settings.lastBackup;
+  document.getElementById('backup-status').textContent = last
+    ? `上次备份时间：${last}`
+    : `⚠️ 建议每周导出一次备份，防止清理手机缓存导致记录丢失。`;
+
+  const list = document.getElementById('fixed-bills-list');
+  list.innerHTML = (state.fixedBills || []).length
+    ? state.fixedBills.map(b => `
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:600;font-size:14px;">${escapeHtml(b.title)}</div>
+          <div style="font-size:12px;color:var(--text-3);">每月 ${b.day} 号 · ${fmt(b.amount)}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="mini-btn copy" onclick="applyFixedBill('${b.id}')">入账</button>
+          <button class="mini-btn del" onclick="removeFixedBill('${b.id}')">删</button>
+        </div>
+      </div>
+    `).join('')
+    : `<div class="empty-state" style="padding:10px;">暂未添加固定账单</div>`;
+}
+
+function updateSettings() {
+  state.settings.currency = document.getElementById('set-currency').value;
+  state.settings.budget = Number(document.getElementById('set-budget').value || 0);
+  saveState();
+  showToast('设置已保存');
+}
+
+function toggleDarkMode() {
+  state.settings.darkMode = document.getElementById('set-dark').checked;
+  document.body.classList.toggle('dark', state.settings.darkMode);
+  saveState();
+}
+
+function addFixedBillPrompt() {
+  const title = prompt('固定账单名称（例如：电话费、Netflix）：');
+  if (!title) return;
+  const amount = Number(prompt('金额（RM）：', '35'));
+  if (!amount || amount <= 0) return;
+  const day = Math.min(31, Math.max(1, Number(prompt('每月几号扣费（1-31）：', '15')) || 1));
+  state.fixedBills.push({ id: 'fb_' + Date.now(), title, amount, day, category: '订阅固定', location: title, payment: '银行/DuitNow' });
+  saveState();
+  renderSettings();
+}
+
+function removeFixedBill(id) {
+  state.fixedBills = state.fixedBills.filter(b => b.id !== id);
+  saveState();
+  renderSettings();
+}
+
+function applyFixedBill(id) {
+  const b = state.fixedBills.find(x => x.id === id);
+  if (!b) return;
+  openAddModal({ type: 'expense', amount: b.amount, category: b.category || '订阅固定', note: b.title, location: b.location || '', payment: b.payment || '银行/DuitNow', needWant: 'need', date: todayStr() });
+  showToast('已填入固定账单，请打勾确认');
+}
+
+function exportCSV() {
+  const headers = ['日期','类型','分类','备注','消费地点','支付方式','刚需/想要','金额'];
+  const rows = state.transactions.map(t => [
+    t.date, t.type === 'expense' ? '支出' : '收入', t.category,
+    `"${(t.note||'').replace(/"/g,'""')}"`, `"${(t.location||'').replace(/"/g,'""')}"`,
+    t.payment || '', t.needWant === 'want' ? '想要' : '刚需', t.amount
+  ].join(','));
+  const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  downloadFile(csv, `随手记RM_账单_${todayStr()}.csv`, 'text/csv;charset=utf-8;');
+  state.settings.lastBackup = todayStr();
+  saveState();
+  renderSettings();
+  showToast('CSV 已导出');
+}
+
+function exportJSON() {
+  downloadFile(JSON.stringify(state, null, 2), `随手记RM_备份_${todayStr()}.json`, 'application/json');
+  state.settings.lastBackup = todayStr();
+  saveState();
+  renderSettings();
+  showToast('JSON 备份已导出');
+}
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && Array.isArray(parsed.transactions)) {
+        state = parsed;
+        saveState();
+        document.body.classList.toggle('dark', !!state.settings?.darkMode);
+        renderHome();
+        renderSettings();
+        showToast('备份已成功恢复 ✅');
+      } else {
+        showToast('文件格式不正确');
+      }
+    } catch {
+      showToast('读取备份失败');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  if (!confirm('确定要清空所有账单记录吗？建议先导出备份。')) return;
+  state.transactions = [];
+  saveState();
+  renderHome();
+  renderCalendar();
+  renderStats();
+  showToast('已清空所有账单');
+}
+
+/* Init */
+if (state.settings?.darkMode) document.body.classList.add('dark');
+renderHome();
+</script>
+</body>
+</html>
